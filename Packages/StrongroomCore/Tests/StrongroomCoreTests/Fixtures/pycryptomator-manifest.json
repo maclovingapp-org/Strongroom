@@ -1,0 +1,38 @@
+{
+  "password": "correct horse fixture",
+  "files": {
+    "/hello.txt": {
+      "size": 54,
+      "sha256": "c3fdeafb1242e5d7aa9daa266a42909d44b39b2105c6bca9ff55e0c5d0ba8903"
+    },
+    "/empty.txt": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/Documents/chunky.bin": {
+      "size": 100000,
+      "sha256": "96ad0ddabe9c733d4550fde750255a94806811029be67504bd9bd68e556686b9"
+    },
+    "/Documents/exact-chunk.bin": {
+      "size": 32768,
+      "sha256": "9be14fd88218579084d087683ef6113f6a584959d6af167a84e1f0ba6317f855"
+    },
+    "/Documents/Nested folder/deep.txt": {
+      "size": 18,
+      "sha256": "1f16f39da03091672d8f675907a3d90bcc2efb05638e9d94abd7a3a1c795b839"
+    },
+    "/A very long file name A very long file name A very long file name A very long file name A very long file name A very long file name A very long file name end.txt": {
+      "size": 19,
+      "sha256": "c6b2e78ac1c8a4787d3aab49a0f95f3dcd03488899bd27b6656364d1053fbc37"
+    },
+    "/Caf\u00e9 \u00fcn\u00efc\u00f6d\u00e9.txt": {
+      "size": 13,
+      "sha256": "f682a5ef26796a5f98678d3a028d07c8853e6c5fc01005b55bd95852d00fc917"
+    }
+  },
+  "folders": [
+    "/Documents",
+    "/Documents/Nested folder",
+    "/Long folder name Long folder name Long folder name Long folder name Long folder name Long folder name Long folder name Long folder name Long folder name Long folder name end"
+  ]
+}

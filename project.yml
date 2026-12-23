@@ -1,0 +1,137 @@
+name: Strongroom
+options:
+  bundleIdPrefix: com.macloving
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Version.xcconfig
+  Release: Config/Version.xcconfig
+packages:
+  StrongroomCore:
+    path: Packages/StrongroomCore
+  # Local checkout (tag 0.6.0): the GitHub URL is not readable from this Mac's account yet.
+  # Switch back to `url: https://github.com/maclovingapp-org/macloving-kit` + `from: 0.6.0` (OWNER-TODO.md).
+  MaclovingKit:
+    url: https://github.com/maclovingapp-org/macloving-kit
+    from: 1.0.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+targets:
+  Strongroom:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        excludes:
+          - "Info.plist"
+          - "Strongroom.entitlements"
+    dependencies:
+      - package: StrongroomCore
+        product: StrongroomVault
+      - package: StrongroomCore
+        product: StrongroomCrypto
+      - package: MaclovingKit
+        product: MaclovingKit
+      - package: MaclovingKit
+        product: MaclovingOnboarding
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Strongroom
+        CFBundleName: Strongroom
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: "26.0"
+        NSHumanReadableCopyright: "© 2026 Macloving, a Space Cherries LLC product. All rights reserved."
+        NSFaceIDUsageDescription: Strongroom uses Touch ID to unlock vaults you have chosen to open with Touch ID.
+        # MaclovingKit sets the feed, so there is no SUFeedURL. The EdDSA key pair is in the login keychain
+        # (generate_keys --account strongroom, 2026-11-14); never change SUPublicEDKey: shipped copies depend on it.
+        SUPublicEDKey: 3u4hPJ7Ze8dU5eODI48KEs70Zm3kLyCIz70wAxRtvuo=
+        SUEnableInstallerLauncherService: true
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.macloving.strongroom.item
+            UTTypeDescription: Strongroom vault item
+            UTTypeConformsTo: [public.data]
+    # Every entitlement is explained in docs/Permissions.md. xcodegen writes the file from this list.
+    entitlements:
+      path: App/Resources/Strongroom.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # Vault folders, files to add and destinations the person picks or drops.
+        com.apple.security.files.user-selected.read-write: true
+        # Remembering chosen vault folders across launches.
+        com.apple.security.files.bookmarks.app-scope: true
+        # Strongroom's own group (Touch ID keys land there; it also makes Xcode embed the provisioning
+        # profile the data-protection Keychain needs).
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+        # Sparkle update checks only (MaclovingKit). Vault work never uses the network.
+        com.apple.security.network.client: true
+        # Sparkle 2's documented requirement for sandboxed apps (installer XPC services).
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.strongroom
+        PRODUCT_NAME: Strongroom
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: YES
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        Release:
+          DEPLOYMENT_POSTPROCESSING: YES
+          SWIFT_COMPILATION_MODE: wholemodule
+  StrongroomTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: Strongroom
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.strongroom.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Strongroom.app/Contents/MacOS/Strongroom"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Strongroom:
+    build:
+      targets:
+        Strongroom: all
+        StrongroomTests: [test]
+      # Apple silicon only: Sparkle ships Universal. Thin and re-sign after the build (archives too).
+      postActions:
+        - name: Thin embedded frameworks to arm64
+          script: '"$SRCROOT/script/thin-frameworks.sh"'
+          settingsTarget: Strongroom
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - StrongroomTests
+    archive:
+      config: Release

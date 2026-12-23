@@ -1,0 +1,664 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06FB2A21E72D7283FB74B41A /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38555BBD33DBD1A29A085A1A /* Controls.swift */; };
+		12597B3D4AC3D3B1DD60B77E /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE42AFC45BC344AC7967C8B /* BrowserView.swift */; };
+		12D9570C7A6C9A0BCC1D8198 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBBDFBBF3CE8668D934BF97E /* AppSettings.swift */; };
+		186CDE37C9C08442C66A0F08 /* Archivo-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F9E3DB32D6382B789E173953 /* Archivo-Variable.ttf */; };
+		20FF93D0305F47D9EB77661E /* StrongroomCrypto in Frameworks */ = {isa = PBXBuildFile; productRef = 4CD4E06B442F3A606D8E9DF5 /* StrongroomCrypto */; };
+		298EDC3EBBAB95D6F77C9FB8 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F9D7FB33DC92422A19227FBF /* AppIcon.icon */; };
+		362DC74CC32349A6B4EBAAB6 /* DesignContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 400863A6C12926FD67C6DA47 /* DesignContrastTests.swift */; };
+		42EA079BFCEC1683D297AF24 /* Archivo-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7A3DCF66E699FDEA53E71C48 /* Archivo-OFL.txt */; };
+		4718B45972C6A8662EEC5599 /* AppLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE0FB484617939FBC72F7C0E /* AppLogicTests.swift */; };
+		56F78DA03034EB0066807E85 /* WorkingCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = E53C0DC3EEA26F22CA29ABBD /* WorkingCopies.swift */; };
+		5B078B151D5319136EBB5137 /* StrongroomVault in Frameworks */ = {isa = PBXBuildFile; productRef = 53637793CE14BDCABAB6A059 /* StrongroomVault */; };
+		64673D0AB040F5C4EDFC5290 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA51E7309205CA2DBFC5C93A /* AppModel.swift */; };
+		690A643ACA1E219CB68FC802 /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = 6570DEFF381AEAD37AA9CC2A /* MaclovingOnboarding */; };
+		7C2C0C889C420C35D94BD650 /* BiometricStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C87E44ADB7ECD4E9B211D82 /* BiometricStore.swift */; };
+		889DD7BE2453CEFAC392CDDD /* VaultSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD1B0BEA2CD37D5E5722836 /* VaultSession.swift */; };
+		8A38A8349AA3CA3F4F1D1B42 /* Jobs.swift in Sources */ = {isa = PBXBuildFile; fileRef = C191C05B5DC26899A4B1F1DF /* Jobs.swift */; };
+		8E233E0463A58916F28F3A8B /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEDBCCFAFE56CE089421AF9 /* DesignSystem.swift */; };
+		90E70D5451206697C7E05FF8 /* VaultLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D70E97F0E1DA9BEF80CD0F9 /* VaultLibrary.swift */; };
+		9D6F28D54416E2AD7D176C6C /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8979DE338630C63D6223BB9D /* MaclovingKit */; };
+		A57F04021F600BFDBA4C183E /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41592FC44B5A83A557218BB /* Onboarding.swift */; };
+		A91A7BFA06F9BF916243EC6B /* DebugTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBE9616C5EEE52D018A9FBB /* DebugTools.swift */; };
+		AAD5154E97C606BE3FBA1374 /* LockedPlateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 778A41C5AE7F2C10F333DD9F /* LockedPlateView.swift */; };
+		AB2E0DCDDC1F77F6122983DB /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43C356BEF67ED99C0C85036D /* MainWindow.swift */; };
+		B69E4782A92D2937457618B7 /* AutoLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A72062B30A57D6B26FA8E7B /* AutoLock.swift */; };
+		D97C007BFF409EA3A94377E1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6189624CBC72C2C147167181 /* SettingsView.swift */; };
+		EEEBEE8D0A87497639C0DB32 /* WorkingCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9DEF094DC894C2A0739C44 /* WorkingCopyTests.swift */; };
+		FB5E12D723D68420417EEC6C /* Glyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BEC3C9406D7D59489705201 /* Glyphs.swift */; };
+		FBE3432A7968968894D758A2 /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D061281BBBEF971135164C8C /* Sheets.swift */; };
+		FDDE8EAE2462AB51336DD8C4 /* StrongroomApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D0346B8F549019A0E36D5D /* StrongroomApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		996FFE4F9CFA102E6ECD5D74 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2962D28A3B3E4CB309663AFB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FCDD0F0B8DB484F1805AACD0;
+			remoteInfo = Strongroom;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2FBE9616C5EEE52D018A9FBB /* DebugTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugTools.swift; sourceTree = "<group>"; };
+		375675F9A6FF732483D4C44E /* StrongroomCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StrongroomCore; path = Packages/StrongroomCore; sourceTree = SOURCE_ROOT; };
+		38555BBD33DBD1A29A085A1A /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
+		3A72062B30A57D6B26FA8E7B /* AutoLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLock.swift; sourceTree = "<group>"; };
+		400863A6C12926FD67C6DA47 /* DesignContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignContrastTests.swift; sourceTree = "<group>"; };
+		43C356BEF67ED99C0C85036D /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
+		4BEC3C9406D7D59489705201 /* Glyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyphs.swift; sourceTree = "<group>"; };
+		4C87E44ADB7ECD4E9B211D82 /* BiometricStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricStore.swift; sourceTree = "<group>"; };
+		6189624CBC72C2C147167181 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		62D0346B8F549019A0E36D5D /* StrongroomApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrongroomApp.swift; sourceTree = "<group>"; };
+		6C9DEF094DC894C2A0739C44 /* WorkingCopyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkingCopyTests.swift; sourceTree = "<group>"; };
+		6D70E97F0E1DA9BEF80CD0F9 /* VaultLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultLibrary.swift; sourceTree = "<group>"; };
+		708D95585F92430799D317C1 /* StrongroomTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StrongroomTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		778A41C5AE7F2C10F333DD9F /* LockedPlateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockedPlateView.swift; sourceTree = "<group>"; };
+		7A3DCF66E699FDEA53E71C48 /* Archivo-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Archivo-OFL.txt"; sourceTree = "<group>"; };
+		7BE411B3CFCAAB69932AF6A2 /* Strongroom.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Strongroom.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7CD1B0BEA2CD37D5E5722836 /* VaultSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultSession.swift; sourceTree = "<group>"; };
+		8CEDBCCFAFE56CE089421AF9 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		A41592FC44B5A83A557218BB /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		BA51E7309205CA2DBFC5C93A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		BA67228712D1CAC6DC709F59 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		BE0FB484617939FBC72F7C0E /* AppLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogicTests.swift; sourceTree = "<group>"; };
+		C191C05B5DC26899A4B1F1DF /* Jobs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Jobs.swift; sourceTree = "<group>"; };
+		CFE42AFC45BC344AC7967C8B /* BrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserView.swift; sourceTree = "<group>"; };
+		D061281BBBEF971135164C8C /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		E53C0DC3EEA26F22CA29ABBD /* WorkingCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkingCopies.swift; sourceTree = "<group>"; };
+		EBBDFBBF3CE8668D934BF97E /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		F9D7FB33DC92422A19227FBF /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		F9E3DB32D6382B789E173953 /* Archivo-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Archivo-Variable.ttf"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F6A9862B15008A1B2F72CFB2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B078B151D5319136EBB5137 /* StrongroomVault in Frameworks */,
+				20FF93D0305F47D9EB77661E /* StrongroomCrypto in Frameworks */,
+				9D6F28D54416E2AD7D176C6C /* MaclovingKit in Frameworks */,
+				690A643ACA1E219CB68FC802 /* MaclovingOnboarding in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3CC543E1213CA6E2E58C8673 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				7A3DCF66E699FDEA53E71C48 /* Archivo-OFL.txt */,
+				F9E3DB32D6382B789E173953 /* Archivo-Variable.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		45259F34011D8001DC0F63E5 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BA67228712D1CAC6DC709F59 /* Version.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		48D5B9FA32CCC72ADF83B4C4 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				375675F9A6FF732483D4C44E /* StrongroomCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		4FD62F230307F850EC0F6034 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				BE0FB484617939FBC72F7C0E /* AppLogicTests.swift */,
+				400863A6C12926FD67C6DA47 /* DesignContrastTests.swift */,
+				6C9DEF094DC894C2A0739C44 /* WorkingCopyTests.swift */,
+			);
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		62D4C720EC0FA04B9BD49AD0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				C68FD26C2B02868FED3A04EE /* App */,
+				A04801C57556963027C5B752 /* Design */,
+				B5011050A189430688EE66D6 /* Model */,
+				7C832F4290A49D850CF626E4 /* Services */,
+				D89166B38C260F9B3D30C0BF /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		7C832F4290A49D850CF626E4 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				EBBDFBBF3CE8668D934BF97E /* AppSettings.swift */,
+				3A72062B30A57D6B26FA8E7B /* AutoLock.swift */,
+				4C87E44ADB7ECD4E9B211D82 /* BiometricStore.swift */,
+				6D70E97F0E1DA9BEF80CD0F9 /* VaultLibrary.swift */,
+				E53C0DC3EEA26F22CA29ABBD /* WorkingCopies.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		8F13A1D93EF4D82CDEE6D500 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7BE411B3CFCAAB69932AF6A2 /* Strongroom.app */,
+				708D95585F92430799D317C1 /* StrongroomTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		972C3F5890DE1D3323684F54 = {
+			isa = PBXGroup;
+			children = (
+				E787B963FD9E1BC12C5AB42A /* App */,
+				4FD62F230307F850EC0F6034 /* AppTests */,
+				45259F34011D8001DC0F63E5 /* Config */,
+				48D5B9FA32CCC72ADF83B4C4 /* Packages */,
+				8F13A1D93EF4D82CDEE6D500 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A04801C57556963027C5B752 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				38555BBD33DBD1A29A085A1A /* Controls.swift */,
+				8CEDBCCFAFE56CE089421AF9 /* DesignSystem.swift */,
+				4BEC3C9406D7D59489705201 /* Glyphs.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		B5011050A189430688EE66D6 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				BA51E7309205CA2DBFC5C93A /* AppModel.swift */,
+				C191C05B5DC26899A4B1F1DF /* Jobs.swift */,
+				7CD1B0BEA2CD37D5E5722836 /* VaultSession.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		BBCDB32EE494BD7DDDAF4E05 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F9D7FB33DC92422A19227FBF /* AppIcon.icon */,
+				3CC543E1213CA6E2E58C8673 /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C68FD26C2B02868FED3A04EE /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2FBE9616C5EEE52D018A9FBB /* DebugTools.swift */,
+				A41592FC44B5A83A557218BB /* Onboarding.swift */,
+				62D0346B8F549019A0E36D5D /* StrongroomApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D89166B38C260F9B3D30C0BF /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				CFE42AFC45BC344AC7967C8B /* BrowserView.swift */,
+				778A41C5AE7F2C10F333DD9F /* LockedPlateView.swift */,
+				43C356BEF67ED99C0C85036D /* MainWindow.swift */,
+				6189624CBC72C2C147167181 /* SettingsView.swift */,
+				D061281BBBEF971135164C8C /* Sheets.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E787B963FD9E1BC12C5AB42A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				BBCDB32EE494BD7DDDAF4E05 /* Resources */,
+				62D4C720EC0FA04B9BD49AD0 /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		73BAE01E4A93690F755B542A /* StrongroomTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6062CFE4DF4BBBB078175E8 /* Build configuration list for PBXNativeTarget "StrongroomTests" */;
+			buildPhases = (
+				D142D18E929B873E25D441AA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8745ECCD12B4437BA53AA03A /* PBXTargetDependency */,
+			);
+			name = StrongroomTests;
+			packageProductDependencies = (
+			);
+			productName = StrongroomTests;
+			productReference = 708D95585F92430799D317C1 /* StrongroomTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FCDD0F0B8DB484F1805AACD0 /* Strongroom */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCEF81C48B381F458CA07DAE /* Build configuration list for PBXNativeTarget "Strongroom" */;
+			buildPhases = (
+				79C71811D89B26E8406F57AF /* Sources */,
+				9D258C89E362D6B8C7837D04 /* Resources */,
+				F6A9862B15008A1B2F72CFB2 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Strongroom;
+			packageProductDependencies = (
+				53637793CE14BDCABAB6A059 /* StrongroomVault */,
+				4CD4E06B442F3A606D8E9DF5 /* StrongroomCrypto */,
+				8979DE338630C63D6223BB9D /* MaclovingKit */,
+				6570DEFF381AEAD37AA9CC2A /* MaclovingOnboarding */,
+			);
+			productName = Strongroom;
+			productReference = 7BE411B3CFCAAB69932AF6A2 /* Strongroom.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2962D28A3B3E4CB309663AFB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					73BAE01E4A93690F755B542A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FCDD0F0B8DB484F1805AACD0 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1494B1721C9CD6D65A52A52F /* Build configuration list for PBXProject "Strongroom" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 972C3F5890DE1D3323684F54;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				AF6076069FEE79D1B0BC81BF /* XCLocalSwiftPackageReference "Packages/StrongroomCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8F13A1D93EF4D82CDEE6D500 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FCDD0F0B8DB484F1805AACD0 /* Strongroom */,
+				73BAE01E4A93690F755B542A /* StrongroomTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9D258C89E362D6B8C7837D04 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				298EDC3EBBAB95D6F77C9FB8 /* AppIcon.icon in Resources */,
+				42EA079BFCEC1683D297AF24 /* Archivo-OFL.txt in Resources */,
+				186CDE37C9C08442C66A0F08 /* Archivo-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		79C71811D89B26E8406F57AF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64673D0AB040F5C4EDFC5290 /* AppModel.swift in Sources */,
+				12D9570C7A6C9A0BCC1D8198 /* AppSettings.swift in Sources */,
+				B69E4782A92D2937457618B7 /* AutoLock.swift in Sources */,
+				7C2C0C889C420C35D94BD650 /* BiometricStore.swift in Sources */,
+				12597B3D4AC3D3B1DD60B77E /* BrowserView.swift in Sources */,
+				06FB2A21E72D7283FB74B41A /* Controls.swift in Sources */,
+				A91A7BFA06F9BF916243EC6B /* DebugTools.swift in Sources */,
+				8E233E0463A58916F28F3A8B /* DesignSystem.swift in Sources */,
+				FB5E12D723D68420417EEC6C /* Glyphs.swift in Sources */,
+				8A38A8349AA3CA3F4F1D1B42 /* Jobs.swift in Sources */,
+				AAD5154E97C606BE3FBA1374 /* LockedPlateView.swift in Sources */,
+				AB2E0DCDDC1F77F6122983DB /* MainWindow.swift in Sources */,
+				A57F04021F600BFDBA4C183E /* Onboarding.swift in Sources */,
+				D97C007BFF409EA3A94377E1 /* SettingsView.swift in Sources */,
+				FBE3432A7968968894D758A2 /* Sheets.swift in Sources */,
+				FDDE8EAE2462AB51336DD8C4 /* StrongroomApp.swift in Sources */,
+				90E70D5451206697C7E05FF8 /* VaultLibrary.swift in Sources */,
+				889DD7BE2453CEFAC392CDDD /* VaultSession.swift in Sources */,
+				56F78DA03034EB0066807E85 /* WorkingCopies.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D142D18E929B873E25D441AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4718B45972C6A8662EEC5599 /* AppLogicTests.swift in Sources */,
+				362DC74CC32349A6B4EBAAB6 /* DesignContrastTests.swift in Sources */,
+				EEEBEE8D0A87497639C0DB32 /* WorkingCopyTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8745ECCD12B4437BA53AA03A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FCDD0F0B8DB484F1805AACD0 /* Strongroom */;
+			targetProxy = 996FFE4F9CFA102E6ECD5D74 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0316FA9CFFF096C034215F14 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Resources/Strongroom.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.strongroom;
+				PRODUCT_NAME = Strongroom;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		28F7E4074C7CB1042778C8B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BA67228712D1CAC6DC709F59 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		49E3C6802FB1AC8C857C96BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BA67228712D1CAC6DC709F59 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		7BD4EDD9C82E40ABB308E710 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Resources/Strongroom.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.strongroom;
+				PRODUCT_NAME = Strongroom;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		8453AF51FF7576C6ED3D994E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.strongroom.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Strongroom.app/Contents/MacOS/Strongroom";
+			};
+			name = Debug;
+		};
+		A730BA5B9B45172FAB2C7A83 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.strongroom.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Strongroom.app/Contents/MacOS/Strongroom";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1494B1721C9CD6D65A52A52F /* Build configuration list for PBXProject "Strongroom" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				49E3C6802FB1AC8C857C96BB /* Debug */,
+				28F7E4074C7CB1042778C8B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CCEF81C48B381F458CA07DAE /* Build configuration list for PBXNativeTarget "Strongroom" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7BD4EDD9C82E40ABB308E710 /* Debug */,
+				0316FA9CFFF096C034215F14 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E6062CFE4DF4BBBB078175E8 /* Build configuration list for PBXNativeTarget "StrongroomTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8453AF51FF7576C6ED3D994E /* Debug */,
+				A730BA5B9B45172FAB2C7A83 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AF6076069FEE79D1B0BC81BF /* XCLocalSwiftPackageReference "Packages/StrongroomCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/StrongroomCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4CD4E06B442F3A606D8E9DF5 /* StrongroomCrypto */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StrongroomCrypto;
+		};
+		53637793CE14BDCABAB6A059 /* StrongroomVault */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StrongroomVault;
+		};
+		6570DEFF381AEAD37AA9CC2A /* MaclovingOnboarding */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingOnboarding;
+		};
+		8979DE338630C63D6223BB9D /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2962D28A3B3E4CB309663AFB /* Project object */;
+}
