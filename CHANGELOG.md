@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-24
+
+- Important fix: deleting a folder damaged by a power cut or a half-finished sync could delete files elsewhere in the vault. Please update.
+- Files with the same name that you add together are all kept.
+- Lock and Cancel stop work that's still running, and the vault locks before your Mac sleeps.
+- An older save can no longer replace a newer one.
+- Your vaults keep their format and open as before.
+
 ## 1.0.0 — 2026-11-14
 
 - First release of Strongroom.

@@ -10,6 +10,9 @@ public struct VaultPath: Hashable, Sendable, Comparable, CustomStringConvertible
         self.components = components.map { $0.precomposedStringWithCanonicalMapping }
     }
 
+    /// For names that are already normalised (parts of an existing path), so long lists do not repeat the work.
+    private init(normalized: [String]) { components = normalized }
+
     /// Parses "/a/b"; empty components are dropped.
     public init(_ string: String) {
         self.init(components: string.split(separator: "/").map(String.init))
@@ -17,10 +20,12 @@ public struct VaultPath: Hashable, Sendable, Comparable, CustomStringConvertible
 
     public var isRoot: Bool { components.isEmpty }
     public var name: String { components.last ?? "" }
-    public var parent: VaultPath { VaultPath(components: Array(components.dropLast())) }
+    public var parent: VaultPath { VaultPath(normalized: Array(components.dropLast())) }
     public var description: String { "/" + components.joined(separator: "/") }
 
-    public func appending(_ name: String) -> VaultPath { VaultPath(components: components + [name]) }
+    public func appending(_ name: String) -> VaultPath {
+        VaultPath(normalized: components + [name.precomposedStringWithCanonicalMapping])
+    }
 
     /// Whether `self` is `other` or lies inside it.
     public func isInside(_ other: VaultPath) -> Bool {

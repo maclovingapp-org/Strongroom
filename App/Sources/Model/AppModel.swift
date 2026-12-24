@@ -39,6 +39,8 @@ final class AppModel {
     var lockNotes: [UUID: String] = [:]
     private(set) var availability: [UUID: VaultAvailability] = [:]
     private var autoLock: AutoLockMonitor?
+    /// Counts "lock everything" requests, so an unlock still under way when one arrives does not open the vault.
+    private var lockRequests = 0
 
     init(settings: AppSettings = AppSettings(), library: VaultLibrary? = nil) {
         self.settings = settings
@@ -158,10 +160,15 @@ final class AppModel {
         defer { unlocking.remove(id) }
         unlockErrors[id] = nil
         let accessing = url.startAccessingSecurityScopedResource()
+        let requests = lockRequests
         do {
             let (key, header) = try await Task.detached(priority: .userInitiated) {
                 try VaultConfiguration.unlock(url, password: password)
             }.value
+            guard requests == lockRequests else {
+                if accessing { url.stopAccessingSecurityScopedResource() }
+                return
+            }
             try await open(record, key: key, header: header, url: url, accessing: accessing)
         } catch {
             if accessing { url.stopAccessingSecurityScopedResource() }
@@ -176,10 +183,15 @@ final class AppModel {
         defer { unlocking.remove(id) }
         unlockErrors[id] = nil
         let accessing = url.startAccessingSecurityScopedResource()
+        let requests = lockRequests
         do {
             let reason = "unlock the vault “\(record.name)”"
             let key = try await Task.detached(priority: .userInitiated) { try BiometricStore.load(for: record, reason: reason) }.value
             let header = try await Task.detached { try VaultConfiguration.unlock(url, masterkey: key) }.value
+            guard requests == lockRequests else {
+                if accessing { url.stopAccessingSecurityScopedResource() }
+                return
+            }
             try await open(record, key: key, header: header, url: url, accessing: accessing)
         } catch BiometricStore.Failure.cancelled {
             if accessing { url.stopAccessingSecurityScopedResource() }
@@ -224,7 +236,10 @@ final class AppModel {
 
     func lock(_ id: UUID) async {
         guard let session = sessions[id] else { return }
-        let unsaved = await session.close()
+        didClose(id, unsaved: await session.close())
+    }
+
+    private func didClose(_ id: UUID, unsaved: [String]) {
         sessions[id] = nil
         if !unsaved.isEmpty {
             let names = unsaved.map { "“\($0)”" }.joined(separator: ", ")
@@ -236,6 +251,7 @@ final class AppModel {
 
     func lockAll(reason: AutoLockMonitor.Reason? = nil) {
         let ids = Array(sessions.keys)
+        lockRequests += 1
         let note: String? = switch reason {
         case .sleep: "Locked when your Mac went to sleep."
         case .screenLocked: "Locked when the screen locked."
@@ -244,7 +260,10 @@ final class AppModel {
         }
         for id in ids {
             if let note { lockNotes[id] = note }
-            Task { await lock(id) }
+            // The Mac sleeps once this notification has been handled: work left in a task would only run after
+            // it wakes, with the keys and decrypted copies still there meanwhile.
+            if reason == .sleep, let session = sessions[id] { didClose(id, unsaved: session.closeNow()) }
+            else { Task { await lock(id) } }
         }
     }
 

@@ -30,9 +30,15 @@ public enum VaultConfiguration {
         FileManager.default.fileExists(atPath: folder.appendingPathComponent(configFileName).path)
     }
 
+    /// These files are a few hundred bytes; anything over 1 MB is not one of them.
+    private static func readSmallFile(_ url: URL) -> Data? {
+        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 1 << 20 else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
     static func readToken(in folder: URL) throws -> HMACJWT {
         let url = folder.appendingPathComponent(configFileName)
-        guard let data = try? Data(contentsOf: url) else {
+        guard let data = readSmallFile(url) else {
             throw FileManager.default.fileExists(atPath: url.path) ? VaultError.damagedConfiguration(configFileName) : VaultError.notAVault
         }
         guard let text = String(data: data, encoding: .utf8), let token = try? HMACJWT(compact: text) else {
@@ -43,7 +49,10 @@ public enum VaultConfiguration {
 
     /// Reads the configuration without verifying it, and refuses anything Strongroom does not support.
     public static func readHeader(in folder: URL) throws -> Header {
-        let token = try readToken(in: folder)
+        try header(from: readToken(in: folder))
+    }
+
+    private static func header(from token: HMACJWT) throws -> Header {
         guard let kid = token.header["kid"]?.stringValue else { throw VaultError.damagedConfiguration(configFileName) }
         guard kid.hasPrefix("masterkeyfile:") else { throw VaultError.unsupportedKeyLocation(kid) }
         let keyFile = String(kid.dropFirst("masterkeyfile:".count))
@@ -103,7 +112,11 @@ public enum VaultConfiguration {
               let wrappedEnc = Base64.decodeLenient(file.primaryMasterKey),
               let wrappedMac = Base64.decodeLenient(file.hmacMasterKey),
               file.scryptCostParam > 1, file.scryptBlockSize > 0,
-              file.scryptCostParam <= 1 << 22, file.scryptBlockSize <= 64
+              file.scryptCostParam <= 1 << 22, file.scryptBlockSize <= 64,
+              // Nothing here is authenticated yet: cap the memory (128 * N * r) at 4 GB, which still allows
+              // every cost up to N = 2^22 with the format's usual r = 8.
+              file.scryptCostParam * file.scryptBlockSize <= 1 << 25,
+              let version = UInt32(exactly: max(0, file.version))
         else { throw VaultError.damagedConfiguration(masterkeyFileName) }
         var pw = normalizedPassword(password)
         defer { Bytes.wipe(&pw) }
@@ -122,7 +135,7 @@ public enum VaultConfiguration {
         guard enc.count == 32, mac.count == 32 else { throw VaultError.damagedConfiguration(masterkeyFileName) }
         let key = try Masterkey(raw: enc + mac)
         if let expected = Base64.decodeLenient(file.versionMac), file.version >= 0 {
-            let actual = HMAC<SHA256>.authenticationCode(for: Bytes.bigEndian32(UInt32(file.version)), using: key.macKey)
+            let actual = HMAC<SHA256>.authenticationCode(for: Bytes.bigEndian32(version), using: key.macKey)
             guard Bytes.constantTimeEqual(Array(actual), expected) else { throw VaultError.damagedConfiguration(masterkeyFileName) }
         }
         return key
@@ -156,8 +169,8 @@ public enum VaultConfiguration {
                 key: raw)
         }
         do {
-            try keyFile.write(to: folder.appendingPathComponent(masterkeyFileName), options: .atomic)
-            try Data(token.utf8).write(to: folder.appendingPathComponent(configFileName), options: .atomic)
+            try DurableFile.write(keyFile, to: folder.appendingPathComponent(masterkeyFileName), flushDisk: true)
+            try DurableFile.write(Data(token.utf8), to: folder.appendingPathComponent(configFileName), flushDisk: true)
             let header = Header(vaultID: vaultID, format: supportedFormat, cipherCombo: "SIV_GCM",
                                 shorteningThreshold: defaultShorteningThreshold, masterkeyFile: masterkeyFileName)
             let vault = EncryptedVault(root: folder, masterkey: key, header: header)
@@ -170,23 +183,29 @@ public enum VaultConfiguration {
 
     /// Unlocks with a password: derives the KEK, unwraps the keys and verifies the configuration's signature.
     public static func unlock(_ folder: URL, password: String) throws -> (Masterkey, Header) {
-        let header = try readHeader(in: folder)
+        // The header is taken from the same bytes whose signature is checked below.
+        let token = try readToken(in: folder)
+        let header = try header(from: token)
         let keyURL = folder.appendingPathComponent(header.masterkeyFile)
-        guard let data = try? Data(contentsOf: keyURL) else { throw VaultError.damagedConfiguration(header.masterkeyFile) }
+        guard let data = readSmallFile(keyURL) else { throw VaultError.damagedConfiguration(header.masterkeyFile) }
         let key = try unwrapMasterkey(fileData: data, password: password)
-        try verify(key, folder: folder)
+        try verify(key, token: token)
         return (key, header)
     }
 
     /// Unlocks with the raw masterkey (Touch ID or a recovery key), checked against the signed configuration.
     public static func unlock(_ folder: URL, masterkey: Masterkey) throws -> Header {
-        let header = try readHeader(in: folder)
-        try verify(masterkey, folder: folder)
+        let token = try readToken(in: folder)
+        let header = try header(from: token)
+        try verify(masterkey, token: token)
         return header
     }
 
     static func verify(_ key: Masterkey, folder: URL) throws {
-        let token = try readToken(in: folder)
+        try verify(key, token: readToken(in: folder))
+    }
+
+    private static func verify(_ key: Masterkey, token: HMACJWT) throws {
         let ok = key.withRawBytes { token.verify(key: $0) }
         guard ok else { throw VaultError.configurationSignatureInvalid }
     }
@@ -205,7 +224,8 @@ public enum VaultConfiguration {
         let newFile = try makeMasterkeyFile(masterkey, password: newPassword,
                                             cost: defaultScryptCost, blockSize: defaultScryptBlockSize)
         do {
-            try newFile.write(to: keyURL, options: .atomic)
+            // Losing this file loses the vault, so it must be on the disk before it replaces the old one.
+            try DurableFile.write(newFile, to: keyURL, flushDisk: true)
         } catch {
             throw VaultError.wrap(error)
         }

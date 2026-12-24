@@ -246,8 +246,11 @@ enum RecoveryKeyOutput {
     }
 
     static func copy(_ key: String) {
-        NSPasteboard.general.clearContents()
+        // Marked as confidential (nspasteboard.org), so clipboard managers don't keep the key.
+        let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
+        NSPasteboard.general.declareTypes([.string, concealed], owner: nil)
         NSPasteboard.general.setString(key, forType: .string)
+        NSPasteboard.general.setData(Data(), forType: concealed)
     }
 
     static func save(key: String, vault: String) {
@@ -257,7 +260,10 @@ enum RecoveryKeyOutput {
         panel.message = "Save the recovery key somewhere safe, ideally not on this Mac."
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
-            MainActor.assumeIsolated { try? Data(text(key: key, vault: vault).utf8).write(to: url, options: .atomic) }
+            MainActor.assumeIsolated {
+                do { try Data(text(key: key, vault: vault).utf8).write(to: url, options: .atomic) }
+                catch { AppModel.shared.presentError("\(error.localizedDescription) Save it somewhere else, print it or copy it.", title: "The recovery key was not saved") }
+            }
         }
     }
 

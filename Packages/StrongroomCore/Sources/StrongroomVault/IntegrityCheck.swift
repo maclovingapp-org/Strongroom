@@ -77,6 +77,7 @@ extension EncryptedVault {
         var queue: [(VaultPath, String)] = [(.root, "")]
         let siv = try masterkey.siv()
         var lastReport = Date()
+        var seen: Set<String> = [""]
         while let (path, dirID) = queue.popLast() {
             if isCancelled() { throw VaultError.cancelled }
             let folder = try contentFolder(forDirID: dirID)
@@ -112,7 +113,8 @@ extension EncryptedVault {
                 let node = Node(entry: entry, shortened: shortened, encryptedName: encryptedName, kind: kind)
                 switch kind {
                 case .folder:
-                    guard let childID = try? readDirID(at: node.payload) else {
+                    // An ID seen before means a damaged or copied ID file: following it could go round for ever.
+                    guard let childID = try? readDirID(at: node.payload), seen.insert(childID).inserted else {
                         issues.append(IntegrityIssue(kind: .unreadableFolder, path: childPath, storedName: fileName))
                         continue
                     }

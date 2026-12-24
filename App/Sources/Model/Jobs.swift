@@ -38,6 +38,21 @@ final class Job: Identifiable {
     }
 }
 
+/// Runs `body` off the main actor and passes cancellation on to it. `Task.detached { … }.value` does not:
+/// cancelling the task that waits leaves the detached one running to the end.
+func offMain<T: Sendable>(_ body: @escaping @Sendable () throws -> T) async throws -> T {
+    let task = Task.detached(priority: .userInitiated, operation: body)
+    return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+}
+
+/// Set once when a vault locks, and read from background work, so nothing is decrypted afterwards.
+final class ClosedFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    func set() { lock.withLock { value = true } }
+    var isSet: Bool { lock.withLock { value } }
+}
+
 /// Hands progress from a background task to the main actor at most 20 times a second.
 final class ProgressRelay<Value: Sendable>: @unchecked Sendable {
     private let lock = NSLock()

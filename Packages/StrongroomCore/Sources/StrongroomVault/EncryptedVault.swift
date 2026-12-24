@@ -76,7 +76,9 @@ public final class EncryptedVault: @unchecked Sendable {
 
     func readDirID(at url: URL) throws -> String {
         guard let data = try? Data(contentsOf: url), data.count <= 64,
-              let id = String(data: data, encoding: .utf8), id.count <= 36
+              // An empty ID is the root's: in a folder's file it means the file was damaged (a power cut, a
+              // half-finished sync). Accepting it would show, and delete, the whole vault as this folder.
+              let id = String(data: data, encoding: .utf8), !id.isEmpty, id.count <= 36
         else { throw VaultError.damagedName }
         return id
     }
@@ -116,8 +118,21 @@ public final class EncryptedVault: @unchecked Sendable {
         guard let node = try node(named: path.name, inFolderID: parentID) else { throw VaultError.notFound(path.name) }
         guard node.kind == .folder else { throw VaultError.notAFolder(path.name) }
         let id = try readDirID(at: node.payload)
+        // Folder IDs are not authenticated: a copied one can make a folder contain one of its own parents.
+        guard try !ancestorIDs(of: path).contains(id) else { throw VaultError.damagedName }
         lock.lock(); folderCache[path] = id; lock.unlock()
         return id
+    }
+
+    /// The IDs of every folder above `path`, the root's included.
+    private func ancestorIDs(of path: VaultPath) throws -> Set<String> {
+        var ids: Set<String> = []
+        var folder = path
+        while !folder.isRoot {
+            folder = folder.parent
+            ids.insert(try folderID(for: folder))
+        }
+        return ids
     }
 
     func forgetFolders(under path: VaultPath) {
@@ -150,7 +165,7 @@ public final class EncryptedVault: @unchecked Sendable {
     public func list(_ path: VaultPath) throws -> VaultListing {
         let dirID = try folderID(for: path)
         let folder = try contentFolder(forDirID: dirID)
-        let keys: [URLResourceKey] = [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey]
+        let keys: [URLResourceKey] = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
         let entries: [URL]
         do {
             entries = try fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: [])
@@ -203,9 +218,11 @@ public final class EncryptedVault: @unchecked Sendable {
         } else {
             return .ignored
         }
+        // The listing already fetched what kind of entry this is: plain files need no further look at the disk.
+        let isPlainFile = !shortened && (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
         guard let name = try? decryptName(encryptedName, parentDirID: parentID, siv: siv),
               (try? VaultPath.validate(name)) != nil,
-              let kind = kindOf(entry: url, shortened: shortened)
+              let kind = isPlainFile ? .file : kindOf(entry: url, shortened: shortened)
         else { return .unreadable }
         let payload = Node(entry: url, shortened: shortened, encryptedName: encryptedName, kind: kind).payload
         let values = try? (kind == .file ? payload : url).resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
@@ -324,7 +341,7 @@ public final class EncryptedVault: @unchecked Sendable {
     }
 
     private func writeNameFile(_ encryptedName: String, in c9s: URL) throws {
-        try Data(encryptedName.utf8).write(to: c9s.appendingPathComponent(Self.nameFile), options: .atomic)
+        try DurableFile.write(Data(encryptedName.utf8), to: c9s.appendingPathComponent(Self.nameFile))
     }
 
     @discardableResult
@@ -342,7 +359,7 @@ public final class EncryptedVault: @unchecked Sendable {
             let (entry, shortened) = entryLocation(for: encrypted, in: parentFolder)
             let temp = parentFolder.appendingPathComponent(Self.tempPrefix + UUID().uuidString + ".tmp", isDirectory: true)
             try fm.createDirectory(at: temp, withIntermediateDirectories: false)
-            try Data(dirID.utf8).write(to: temp.appendingPathComponent(Self.dirFile))
+            try DurableFile.write(Data(dirID.utf8), to: temp.appendingPathComponent(Self.dirFile))
             if shortened { try writeNameFile(encrypted, in: temp) }
             if rename(temp.path, entry.path) != 0 {
                 let code = errno
@@ -477,13 +494,14 @@ public final class EncryptedVault: @unchecked Sendable {
         if rename(a.path, b.path) != 0 { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
     }
 
-    /// Deletes a file or link, or a folder with everything in it.
+    /// Deletes a file or link, or a folder with everything in it. Cancelling leaves a smaller, undamaged folder.
     public func delete(_ path: VaultPath, isCancelled: () -> Bool = { false }) throws {
         let n = try node(at: path)
         do {
             if n.kind == .folder {
-                let dirID = try readDirID(at: n.payload)
-                try deleteFolderContents(dirID: dirID, isCancelled: isCancelled)
+                let dirID = try folderID(for: path)
+                var seen = try ancestorIDs(of: path)
+                try deleteFolderContents(dirID: dirID, seen: &seen, isCancelled: isCancelled)
                 forgetFolders(under: path)
             }
             try fm.removeItem(at: n.entry)
@@ -492,31 +510,41 @@ public final class EncryptedVault: @unchecked Sendable {
         }
     }
 
-    private func deleteFolderContents(dirID: String, isCancelled: () -> Bool) throws {
+    /// `seen` holds the folders above and those already handled, so a damaged folder ID can neither loop nor
+    /// reach outside the folder being deleted through one of its parents.
+    private func deleteFolderContents(dirID: String, seen: inout Set<String>, isCancelled: () -> Bool) throws {
+        guard seen.insert(dirID).inserted else { return }
         if isCancelled() { throw VaultError.cancelled }
         let content = try contentFolder(forDirID: dirID)
         let entries = (try? fm.contentsOfDirectory(at: content, includingPropertiesForKeys: nil)) ?? []
-        for entry in entries {
+        for entry in entries where entry.lastPathComponent != Self.dirIDBackupFile {
+            if isCancelled() { throw VaultError.cancelled }
             let shortened = entry.lastPathComponent.hasSuffix(".c9s")
             if kindOf(entry: entry, shortened: shortened) == .folder,
                let childID = try? readDirID(at: entry.appendingPathComponent(Self.dirFile)) {
-                try deleteFolderContents(dirID: childID, isCancelled: isCancelled)
+                try deleteFolderContents(dirID: childID, seen: &seen, isCancelled: isCancelled)
             }
+            // Entry by entry, so that stopping here never leaves a folder whose contents are gone.
+            try fm.removeItem(at: entry)
         }
         if fm.fileExists(atPath: content.path) { try fm.removeItem(at: content) }
         let parent = content.deletingLastPathComponent()
         if (try? fm.contentsOfDirectory(atPath: parent.path))?.isEmpty == true { try? fm.removeItem(at: parent) }
     }
 
-    /// Removes temporary files left by an interrupted write (never touches anything else).
+    /// Removes temporary files left by an interrupted write (never touches anything else). Pass an age when
+    /// another Mac, or an import started since, may be writing to the vault right now.
     @discardableResult
-    public func removeLeftoverTemporaryFiles() -> Int {
+    public func removeLeftoverTemporaryFiles(olderThan age: TimeInterval = 0) -> Int {
         let data = root.appendingPathComponent(VaultConfiguration.dataFolderName)
         guard let e = fm.enumerator(at: data, includingPropertiesForKeys: nil) else { return 0 }
+        let limit = Date().addingTimeInterval(-age)
         var removed = 0
         for case let url as URL in e where url.lastPathComponent.hasPrefix(Self.tempPrefix) {
+            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .isDirectoryKey])
+            if values?.isDirectory == true { e.skipDescendants() }
+            if age > 0, (values?.contentModificationDate ?? .distantFuture) > limit { continue }
             if (try? fm.removeItem(at: url)) != nil { removed += 1 }
-            e.skipDescendants()
         }
         return removed
     }

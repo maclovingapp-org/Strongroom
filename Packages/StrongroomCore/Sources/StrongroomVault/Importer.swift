@@ -80,16 +80,17 @@ public enum VaultImporter {
         var files = 0
         var skipped = 0
         let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
-        for original in sources {
-            // Resolve /var -> /private/var style links so child paths share the root's prefix.
-            let source = original.resolvingSymlinksInPath()
+        // Resolve /var -> /private/var style links so child paths share the root's prefix.
+        let resolved = sources.map { $0.resolvingSymlinksInPath() }
+        let rootNames = uniqueRootNames(resolved)
+        for source in resolved {
             let values = try? source.resourceValues(forKeys: Set(keys))
-            let rootName = source.lastPathComponent
+            let rootName = rootNames[source] ?? source.lastPathComponent
             if values?.isDirectory == true {
                 entries.append(.init(source: source, relative: [rootName], isFolder: true, size: 0))
                 guard let e = FileManager.default.enumerator(at: source, includingPropertiesForKeys: keys, options: [],
                                                              errorHandler: { _, _ in skipped += 1; return true })
-                else { continue }
+                else { skipped += 1; continue }
                 for case let url as URL in e {
                     if isCancelled() { throw VaultError.cancelled }
                     if ignoredNames.contains(url.lastPathComponent) { continue }
@@ -121,16 +122,42 @@ public enum VaultImporter {
         return ImportPlan(roots: sources, entries: entries, totalBytes: total, fileCount: files, skipped: skipped)
     }
 
-    /// A free name in `folder`: "Report.pdf", then "Report 2.pdf", "Report 3.pdf" and so on.
-    public static func freeName(for name: String, in folder: VaultPath, vault: EncryptedVault) -> String {
-        if !vault.exists(folder.appending(name)) { return name }
-        let ext = (name as NSString).pathExtension
-        let base = ext.isEmpty ? name : (name as NSString).deletingPathExtension
-        for n in 2...10_000 {
-            let candidate = ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)"
-            if !vault.exists(folder.appending(candidate)) { return candidate }
+    /// Items with the same name dropped together from different folders each get their own name: "Report.pdf",
+    /// "Report 2.pdf". Decided by path, so a resumed import gives every item the name it had before.
+    private static func uniqueRootNames(_ sources: [URL]) -> [URL: String] {
+        var names: [URL: String] = [:]
+        var used: Set<String> = []
+        for source in sources.sorted(by: { $0.path < $1.path }) where names[source] == nil {
+            let original = source.lastPathComponent
+            var name = original
+            var n = 2
+            while used.contains(name.precomposedStringWithCanonicalMapping) {
+                name = numbered(original, n)
+                n += 1
+            }
+            used.insert(name.precomposedStringWithCanonicalMapping)
+            names[source] = name
         }
-        return "\(base) \(UUID().uuidString.prefix(8))" + (ext.isEmpty ? "" : ".\(ext)")
+        return names
+    }
+
+    private static func numbered(_ name: String, _ n: Int) -> String {
+        let ext = (name as NSString).pathExtension
+        return ext.isEmpty ? "\(name) \(n)" : "\((name as NSString).deletingPathExtension) \(n).\(ext)"
+    }
+
+    /// A free name in `folder`: "Report.pdf", then "Report 2.pdf", "Report 3.pdf" and so on.
+    /// Names in `taken` are not used either (reserved for other items of the same import).
+    public static func freeName(for name: String, in folder: VaultPath, vault: EncryptedVault, taken: Set<String> = []) -> String {
+        func isFree(_ candidate: String) -> Bool {
+            !taken.contains(candidate.precomposedStringWithCanonicalMapping) && !vault.exists(folder.appending(candidate))
+        }
+        if isFree(name) { return name }
+        for n in 2...10_000 {
+            let candidate = numbered(name, n)
+            if isFree(candidate) { return candidate }
+        }
+        return "\(UUID().uuidString.prefix(8)) \(name)"
     }
 
     /// Copies the plan into the vault. Saves `journal` through `saveJournal` as it goes (at least
@@ -148,10 +175,13 @@ public enum VaultImporter {
         var lastReport = Date.distantPast
 
         // Reserve a name for each top-level item first, and save it, so a resume reuses it.
+        var taken = Set(journal.rootNames.values.map(\.precomposedStringWithCanonicalMapping))
         for entry in plan.entries where entry.relative.count == 1 {
             let original = entry.relative[0]
             if journal.rootNames[original] == nil {
-                journal.rootNames[original] = freeName(for: original, in: destination, vault: vault)
+                let name = freeName(for: original, in: destination, vault: vault, taken: taken)
+                journal.rootNames[original] = name
+                taken.insert(name.precomposedStringWithCanonicalMapping)
             }
         }
         saveJournal(journal)

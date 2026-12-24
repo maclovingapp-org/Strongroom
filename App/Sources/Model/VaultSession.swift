@@ -16,16 +16,16 @@ final class VaultSession: Identifiable {
     let folderURL: URL
     let vault: EncryptedVault
     let workingCopies: WorkingCopies
-    private let settings: AppSettings
+    let settings: AppSettings
 
     // Browser
     private(set) var folder: VaultPath = .root
-    private(set) var items: [VaultItem] = []
+    private(set) var items: [VaultItem] = [] { didSet { sortItems() } }
     private(set) var unreadableCount = 0
     private(set) var loadState: LoadState = .loading
     var selection: Set<VaultPath> = []
-    var sortKey: SortKey = .name
-    var sortAscending = true
+    var sortKey: SortKey = .name { didSet { sortItems() } }
+    var sortAscending = true { didSet { sortItems() } }
     private var back: [VaultPath] = []
     private var forward: [VaultPath] = []
     var renaming: VaultPath?
@@ -34,7 +34,7 @@ final class VaultSession: Identifiable {
 
     // Search
     var searchText = "" { didSet { scheduleSearch() } }
-    private(set) var searchResults: [VaultItem]?
+    private(set) var searchResults: [VaultItem]? { didSet { sortItems() } }
     private(set) var isSearching = false
     private var searchTask: Task<Void, Never>?
 
@@ -48,6 +48,8 @@ final class VaultSession: Identifiable {
     private var accessing: Bool
     private var watcher: DispatchSourceFileSystemObject?
     private var reloadTask: Task<Void, Never>?
+    /// Set at lock. Work still running then must not leave a decrypted copy behind.
+    private let closed = ClosedFlag()
 
     init(record: VaultRecord, folderURL: URL, accessing: Bool, vault: EncryptedVault, settings: AppSettings) {
         id = record.id
@@ -63,21 +65,42 @@ final class VaultSession: Identifiable {
     var canGoForward: Bool { !forward.isEmpty }
     var isBusy: Bool { job != nil }
 
-    /// What the browser shows: search results while searching, else the folder, sorted.
-    var displayedItems: [VaultItem] {
-        let base = searchResults ?? items
-        return base.sorted { a, b in
-            if a.isFolder != b.isFolder { return a.isFolder }
-            let ordered: Bool
-            switch sortKey {
-            case .name: ordered = a.name.localizedStandardCompare(b.name) == .orderedAscending
-            case .kind:
-                let ka = Self.kindName(a), kb = Self.kindName(b)
-                ordered = ka == kb ? a.name.localizedStandardCompare(b.name) == .orderedAscending : ka < kb
-            case .size: ordered = a.size == b.size ? a.name.localizedStandardCompare(b.name) == .orderedAscending : a.size < b.size
-            case .modified: ordered = (a.modified ?? .distantPast) < (b.modified ?? .distantPast)
+    /// What the browser shows: search results while searching, else the folder, sorted. Kept sorted here because
+    /// the views read it many times for every redraw.
+    private(set) var displayedItems: [VaultItem] = []
+
+    private func sortItems() {
+        displayedItems = Self.sorted(searchResults ?? items, by: sortKey, ascending: sortAscending)
+    }
+
+    static func sorted(_ items: [VaultItem], by key: SortKey, ascending: Bool) -> [VaultItem] {
+        // Looking up a kind's name asks the system: once per file extension, not once per comparison.
+        var kinds: [String: String] = [:]
+        if key == .kind {
+            for item in items where item.kind == .file {
+                let ext = (item.name as NSString).pathExtension
+                if kinds[ext] == nil { kinds[ext] = kindName(item) }
             }
-            return sortAscending ? ordered : !ordered
+        }
+        func kind(_ item: VaultItem) -> String {
+            item.kind == .file ? kinds[(item.name as NSString).pathExtension] ?? "" : kindName(item)
+        }
+        func precedes(_ a: VaultItem, _ b: VaultItem) -> Bool {
+            switch key {
+            case .name: break
+            case .kind:
+                let ka = kind(a), kb = kind(b)
+                if ka != kb { return ka < kb }
+            case .size: if a.size != b.size { return a.size < b.size }
+            case .modified:
+                let ma = a.modified ?? .distantPast, mb = b.modified ?? .distantPast
+                if ma != mb { return ma < mb }
+            }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+        return items.sorted { a, b in
+            if a.isFolder != b.isFolder { return a.isFolder }
+            return ascending ? precedes(a, b) : precedes(b, a)
         }
     }
 
@@ -98,21 +121,24 @@ final class VaultSession: Identifiable {
 
     func start() async {
         let recovered = await WorkingCopies.recoverLeftovers(vaultID: vault.header.vaultID, vault: vault)
-        let vault = self.vault
-        _ = await Task.detached { vault.removeLeftoverTemporaryFiles() }.value
         if !recovered.isEmpty {
             message = "Strongroom found unsaved changes from last time and saved them as \(recovered.map { "“\($0)”" }.joined(separator: ", "))."
         }
         await load()
+        // After the vault is on screen: this walks every folder. Only old files, because another Mac may be
+        // writing to a shared vault, and files may already be being added here.
+        let vault = self.vault
+        Task.detached(priority: .utility) { vault.removeLeftoverTemporaryFiles(olderThan: 24 * 60 * 60) }
     }
 
     func load() async {
+        guard !closed.isSet else { return }
         let path = folder
         if items.isEmpty { loadState = .loading }
         let vault = self.vault
         do {
             let listing = try await Task.detached(priority: .userInitiated) { try vault.list(path) }.value
-            guard path == folder else { return }
+            guard path == folder, !closed.isSet else { return }
             items = listing.items
             unreadableCount = listing.unreadableCount
             loadState = .loaded
@@ -185,7 +211,7 @@ final class VaultSession: Identifiable {
         case .file:
             Task {
                 do { try await workingCopies.open(item.path) }
-                catch { errorMessage = Self.describe(error) }
+                catch { if (error as? VaultError) != .cancelled { errorMessage = Self.describe(error) } }
             }
         case .symlink:
             let target = (try? vault.symlinkTarget(item.path)) ?? "?"
@@ -206,14 +232,16 @@ final class VaultSession: Identifiable {
         let folder = AppPaths.working.appendingPathComponent("Preview-\(UUID().uuidString)", isDirectory: true)
         let target = folder.appendingPathComponent(item.name)
         let vault = self.vault
+        let closed = self.closed
         Task {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try await Task.detached { try vault.exportFile(item.path, to: target) }.value
+                try await Task.detached { try vault.exportFile(item.path, to: target, isCancelled: { closed.isSet }) }.value
+                if closed.isSet { throw VaultError.cancelled }
                 previewURL = target
             } catch {
                 try? FileManager.default.removeItem(at: folder)
-                errorMessage = Self.describe(error)
+                if (error as? VaultError) != .cancelled { errorMessage = Self.describe(error) }
             }
         }
     }
@@ -315,7 +343,8 @@ final class VaultSession: Identifiable {
             var failures = 0
             for (i, p) in paths.enumerated() {
                 if Task.isCancelled { break }
-                do { try await Task.detached { try vault.delete(p, isCancelled: { Task.isCancelled }) }.value }
+                do { try await offMain { try vault.delete(p, isCancelled: { Task.isCancelled }) } }
+                catch VaultError.cancelled { break }
                 catch { failures += 1 }
                 job.fraction = Double(i + 1) / Double(paths.count)
             }
@@ -353,19 +382,19 @@ final class VaultSession: Identifiable {
             let accessing = urls.map { $0.startAccessingSecurityScopedResource() }
             defer { for (u, a) in zip(urls, accessing) where a { u.stopAccessingSecurityScopedResource() } }
             do {
-                let plan = try await Task.detached(priority: .userInitiated) { try VaultImporter.plan(sources: urls, isCancelled: { Task.isCancelled }) }.value
+                let plan = try await offMain { try VaultImporter.plan(sources: urls, isCancelled: { Task.isCancelled }) }
                 job.title = (resuming ? "Resuming: adding " : "Adding ") + Format.count(plan.fileCount, "file")
                 job.startedAt = Date()
                 job.totalBytes = plan.totalBytes
                 let snapshot = journal
-                let result = try await Task.detached(priority: .userInitiated) { () -> (ImportResult, ImportJournal) in
+                let result = try await offMain { () -> (ImportResult, ImportJournal) in
                     var j = snapshot
                     let r = try VaultImporter.run(plan, into: vault, journal: &j,
                                                   saveJournal: { try? $0.save(to: journalURL) },
                                                   progress: { relay.send($0) },
                                                   isCancelled: { Task.isCancelled })
                     return (r, j)
-                }.value
+                }
                 journal = result.1
                 try? FileManager.default.removeItem(at: journalURL)
                 guard let self else { return }
@@ -374,7 +403,7 @@ final class VaultSession: Identifiable {
                 self.selection = Set(result.0.importedRoots.filter { $0.parent == self.folder })
                 let skipped = plan.skipped > 0 ? " \(Format.count(plan.skipped, "item")) could not be added (links or special files)." : ""
                 self.message = "Added \(Format.count(result.0.filesImported + result.0.filesSkippedAsDone, "file")) (\(Format.bytes(plan.totalBytes))).\(skipped)"
-                self.afterImport(urls)
+                self.afterImport(urls, everythingAdded: plan.skipped == 0)
             } catch {
                 guard let self else { return }
                 self.job = nil
@@ -412,7 +441,9 @@ final class VaultSession: Identifiable {
         return nil
     }
 
-    private func afterImport(_ urls: [URL]) {
+    private func afterImport(_ urls: [URL], everythingAdded: Bool) {
+        // Never offer to remove originals when part of them is not in the vault.
+        guard everythingAdded else { return }
         switch settings.afterImport {
         case .keep: break
         case .ask: trashPrompt = urls
@@ -455,9 +486,9 @@ final class VaultSession: Identifiable {
             let a = destination.startAccessingSecurityScopedResource()
             defer { if a { destination.stopAccessingSecurityScopedResource() } }
             do {
-                try await Task.detached(priority: .userInitiated) {
+                try await offMain {
                     try Self.exportTree(chosen, vault: vault, to: destination, relay: relay)
-                }.value
+                }
                 self?.job = nil
                 self?.message = "Saved decrypted \(chosen.count == 1 ? "copy of “\(chosen[0].name)”" : "copies of \(chosen.count) items") outside the vault."
             } catch {
@@ -468,12 +499,14 @@ final class VaultSession: Identifiable {
     }
 
     nonisolated private static func exportTree(_ roots: [VaultItem], vault: EncryptedVault, to destination: URL,
-                                               relay: ProgressRelay<(Int64, Int64)>) throws {
+                                               relay: ProgressRelay<(Int64, Int64)>,
+                                               isCancelled: @escaping () -> Bool = { Task.isCancelled }) throws {
         var files: [(VaultPath, URL, Int64)] = []
         var folders: [URL] = []
+        var used: Set<String> = []
         func walk(_ item: VaultItem, into dir: URL) throws {
-            if Task.isCancelled { throw VaultError.cancelled }
-            let target = uniqueURL(dir.appendingPathComponent(item.name))
+            if isCancelled() { throw VaultError.cancelled }
+            let target = uniqueURL(dir.appendingPathComponent(item.name), used: &used)
             switch item.kind {
             case .folder:
                 folders.append(target)
@@ -488,18 +521,23 @@ final class VaultSession: Identifiable {
         var done: Int64 = 0
         for (path, url, size) in files {
             let before = done
-            try vault.exportFile(path, to: url, progress: { relay.send((before + $0, total)) }, isCancelled: { Task.isCancelled })
+            try vault.exportFile(path, to: url, progress: { relay.send((before + $0, total)) }, isCancelled: isCancelled)
             done = before + size
         }
         relay.send((total, total), force: true)
     }
 
-    nonisolated private static func uniqueURL(_ url: URL) -> URL {
-        guard FileManager.default.fileExists(atPath: url.path) else { return url }
+    /// A path that is free on disk and not already chosen for another item (search results can hold the same name
+    /// twice, and a vault can hold "a" and "A", which most disks treat as one).
+    nonisolated private static func uniqueURL(_ url: URL, used: inout Set<String>) -> URL {
+        func take(_ candidate: URL) -> Bool {
+            !FileManager.default.fileExists(atPath: candidate.path) && used.insert(candidate.path.lowercased()).inserted
+        }
+        if take(url) { return url }
         let ext = url.pathExtension, base = url.deletingPathExtension().lastPathComponent
         for n in 2...9999 {
             let candidate = url.deletingLastPathComponent().appendingPathComponent(ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)")
-            if !FileManager.default.fileExists(atPath: candidate.path) { return candidate }
+            if take(candidate) { return candidate }
         }
         return url
     }
@@ -508,7 +546,14 @@ final class VaultSession: Identifiable {
     nonisolated func dragCopy(of item: VaultItem) throws -> URL {
         let folder = AppPaths.working.appendingPathComponent("Drag-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try Self.exportTree([item], vault: vault, to: folder, relay: ProgressRelay { _ in })
+        let closed = self.closed
+        do {
+            try Self.exportTree([item], vault: vault, to: folder, relay: ProgressRelay { _ in }, isCancelled: { closed.isSet })
+            if closed.isSet { throw VaultError.cancelled }
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            throw error
+        }
         return folder.appendingPathComponent(item.name)
     }
 
@@ -532,9 +577,9 @@ final class VaultSession: Identifiable {
         }
         job.task = Task { [weak self] in
             do {
-                let report = try await Task.detached(priority: .userInitiated) {
+                let report = try await offMain {
                     try vault.checkIntegrity(progress: { relay.send($0) }, isCancelled: { Task.isCancelled })
-                }.value
+                }
                 self?.integrityReport = report
             } catch {
                 self?.showingIntegrity = false
@@ -559,7 +604,7 @@ final class VaultSession: Identifiable {
         searchTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
-            let found = await Task.detached(priority: .userInitiated) { () -> [VaultItem] in
+            let found = try? await offMain { () -> [VaultItem] in
                 var out: [VaultItem] = []
                 var queue = [scope]
                 while let dir = queue.popLast(), out.count < 2000 {
@@ -571,8 +616,8 @@ final class VaultSession: Identifiable {
                     }
                 }
                 return out
-            }.value
-            guard !Task.isCancelled, let self else { return }
+            }
+            guard !Task.isCancelled, let self, let found else { return }
             self.searchResults = found
             self.isSearching = false
         }
@@ -584,30 +629,36 @@ final class VaultSession: Identifiable {
     /// Returns the names of open files whose last changes could not be saved into the vault.
     @discardableResult
     func close() async -> [String] {
+        stopWork()
+        let unsaved = await workingCopies.finishAll()
+        forgetContents()
+        return unsaved
+    }
+
+    /// At quit and just before sleep: everything `close()` does, synchronously.
+    @discardableResult
+    func closeNow() -> [String] {
+        stopWork()
+        let unsaved = workingCopies.finishAllNow()
+        forgetContents()
+        return unsaved
+    }
+
+    private func stopWork() {
+        closed.set()
         job?.cancel()
         searchTask?.cancel()
         reloadTask?.cancel()
         watcher?.cancel()
         watcher = nil
+    }
+
+    private func forgetContents() {
         previewURL = nil
-        let unsaved = await workingCopies.finishAll()
         cleanPreviews(includingDrags: true)
         items = []
         searchResults = nil
         selection = []
-        if accessing { folderURL.stopAccessingSecurityScopedResource(); accessing = false }
-        return unsaved
-    }
-
-    /// At quit: everything `close()` does, synchronously.
-    func closeNow() {
-        job?.cancel()
-        searchTask?.cancel()
-        reloadTask?.cancel()
-        watcher?.cancel()
-        watcher = nil
-        workingCopies.finishAllNow()
-        cleanPreviews(includingDrags: true)
         if accessing { folderURL.stopAccessingSecurityScopedResource(); accessing = false }
     }
 

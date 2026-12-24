@@ -52,4 +52,30 @@ import Testing
             #expect(box.minX >= 0 && box.maxX <= 16 && box.minY >= 0 && box.maxY <= 16, "\(g) leaves the 16-unit grid: \(box)")
         }
     }
+
+    /// The Mac sleeps as soon as the notification has been handled, so the vault must be locked by then.
+    @Test func sleepLocksBeforeItReturnsAndStopsAnUnlockUnderWay() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sleep-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "strongroom-tests-\(UUID().uuidString)")!)
+        settings.autoLockMinutes = 0
+        let model = AppModel(settings: settings, library: VaultLibrary(file: dir.appendingPathComponent("vaults.json")))
+        _ = try await model.createVault(name: "V", in: dir, password: "password1")
+        let id = try #require(model.selectedID)
+        #expect(model.hasUnlockedVaults)
+        model.lockAll(reason: .sleep)
+        #expect(!model.hasUnlockedVaults)
+        #expect(model.lockNotes[id] != nil)
+
+        let unlock = Task { await model.unlock(id, password: "password1") }
+        while !model.unlocking.contains(id) { await Task.yield() }
+        model.lockAll(reason: .sleep)
+        await unlock.value
+        #expect(!model.hasUnlockedVaults)
+        // And afterwards it unlocks as usual.
+        await model.unlock(id, password: "password1")
+        #expect(model.hasUnlockedVaults)
+        await model.lock(id)
+    }
 }

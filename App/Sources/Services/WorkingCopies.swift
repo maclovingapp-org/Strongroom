@@ -27,7 +27,8 @@ final class WorkingCopies {
         let modified: Date
         let size: Int64
         static func of(_ url: URL) -> Stamp? {
-            guard let v = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
+            // A new URL each time: a URL caches what it was told about its file, and would miss a later save.
+            guard let v = try? URL(fileURLWithPath: url.path).resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
                   let m = v.contentModificationDate else { return nil }
             return Stamp(modified: m, size: Int64(v.fileSize ?? 0))
         }
@@ -46,6 +47,28 @@ final class WorkingCopies {
     private var watchers: [UUID: [DispatchSourceFileSystemObject]] = [:]
     private var pending: [UUID: Task<Void, Never>] = [:]
     private var terminationObserver: NSObjectProtocol?
+    /// Set when the vault locks: a file still being decrypted then is removed instead of opened.
+    private let closed = ClosedFlag()
+    private let saver = Saver()
+
+    /// Saves into the vault one at a time, whichever thread asks. Two overlapping saves of the same file could
+    /// otherwise finish in the wrong order and leave the older version in the vault.
+    private final class Saver: @unchecked Sendable {
+        private let lock = NSLock()
+        private var saved: [UUID: Stamp] = [:]
+
+        /// Returns what was saved, or nil if the copy has no file. Reads the file only once it is its turn.
+        func save(_ copy: Copy, into vault: EncryptedVault) throws -> Stamp? {
+            lock.lock()
+            defer { lock.unlock() }
+            guard let stamp = Stamp.of(copy.file) else { return nil }
+            if saved[copy.id] == stamp { return stamp }
+            if !vault.exists(copy.vaultPath.parent) { try vault.createFolders(copy.vaultPath.parent) }
+            try vault.importFile(from: copy.file, to: copy.vaultPath, replace: true)
+            saved[copy.id] = stamp
+            return stamp
+        }
+    }
     /// Opens the decrypted copy in its app. Tests replace it so no other app launches.
     var launcher: @MainActor (URL, URL?) async -> NSRunningApplication? = { file, app in
         let configuration = NSWorkspace.OpenConfiguration()
@@ -86,8 +109,12 @@ final class WorkingCopies {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appendingPathComponent(path.name)
         let vault = self.vault
+        let closed = self.closed
         do {
-            try await Task.detached(priority: .userInitiated) { try vault.exportFile(path, to: file) }.value
+            try await Task.detached(priority: .userInitiated) {
+                try vault.exportFile(path, to: file, isCancelled: { closed.isSet })
+            }.value
+            if closed.isSet { throw VaultError.cancelled }
         } catch {
             try? FileManager.default.removeItem(at: folder)
             throw error
@@ -150,13 +177,12 @@ final class WorkingCopies {
     func sync(_ id: UUID) async -> Bool {
         guard let i = copies.firstIndex(where: { $0.id == id }) else { return false }
         let copy = copies[i]
-        guard let stamp = Stamp.of(copy.file), stamp != copy.syncedStamp else { return false }
+        guard let current = Stamp.of(copy.file), current != copy.syncedStamp else { return false }
         let vault = self.vault
+        let saver = self.saver
         do {
-            try await Task.detached(priority: .userInitiated) {
-                if !vault.exists(copy.vaultPath.parent) { try vault.createFolders(copy.vaultPath.parent) }
-                try vault.importFile(from: copy.file, to: copy.vaultPath, replace: true)
-            }.value
+            guard let stamp = try await Task.detached(priority: .userInitiated, operation: { try saver.save(copy, into: vault) }).value
+            else { return false }
             guard let j = copies.firstIndex(where: { $0.id == id }) else { return true }
             copies[j].syncedStamp = stamp
             copies[j].saves += 1
@@ -189,23 +215,37 @@ final class WorkingCopies {
     /// saved into the vault; their copies stay on this Mac until the vault is unlocked again.
     @discardableResult
     func finishAll() async -> [String] {
+        stop()
         for copy in copies { await finish(copy.id) }
         for copy in copies { stopWatching(copy.id) }
         return copies.map(\.vaultPath.name)
     }
 
     /// At quit: the same as `finishAll`, done synchronously so quitting can never wait on the main actor.
-    func finishAllNow() {
+    /// Returns the names that could not be saved, as `finishAll` does.
+    @discardableResult
+    func finishAllNow() -> [String] {
+        stop()
+        var unsaved: [String] = []
         for copy in copies {
             pending[copy.id]?.cancel()
             stopWatching(copy.id)
             if let stamp = Stamp.of(copy.file), stamp != copy.syncedStamp {
-                if !vault.exists(copy.vaultPath.parent) { try? vault.createFolders(copy.vaultPath.parent) }
-                if (try? vault.importFile(from: copy.file, to: copy.vaultPath, replace: true)) == nil { continue } // keep it for recovery
+                if (try? saver.save(copy, into: vault)) == nil { // keep it for recovery
+                    unsaved.append(copy.vaultPath.name)
+                    continue
+                }
             }
             try? FileManager.default.removeItem(at: copy.folder)
         }
         copies.removeAll()
+        return unsaved
+    }
+
+    private func stop() {
+        closed.set()
+        if let terminationObserver { NSWorkspace.shared.notificationCenter.removeObserver(terminationObserver) }
+        terminationObserver = nil
     }
 
     /// Keeps paths right when the person renames or moves an open file in Strongroom.

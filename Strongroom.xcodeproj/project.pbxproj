@@ -20,6 +20,7 @@
 		5B078B151D5319136EBB5137 /* StrongroomVault in Frameworks */ = {isa = PBXBuildFile; productRef = 53637793CE14BDCABAB6A059 /* StrongroomVault */; };
 		64673D0AB040F5C4EDFC5290 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA51E7309205CA2DBFC5C93A /* AppModel.swift */; };
 		690A643ACA1E219CB68FC802 /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = 6570DEFF381AEAD37AA9CC2A /* MaclovingOnboarding */; };
+		6BDCC2F2B958B04D6617A2AB /* VaultSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 322D3B600598BF4378E873AD /* VaultSessionTests.swift */; };
 		7C2C0C889C420C35D94BD650 /* BiometricStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C87E44ADB7ECD4E9B211D82 /* BiometricStore.swift */; };
 		889DD7BE2453CEFAC392CDDD /* VaultSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CD1B0BEA2CD37D5E5722836 /* VaultSession.swift */; };
 		8A38A8349AA3CA3F4F1D1B42 /* Jobs.swift in Sources */ = {isa = PBXBuildFile; fileRef = C191C05B5DC26899A4B1F1DF /* Jobs.swift */; };
@@ -50,6 +51,7 @@
 
 /* Begin PBXFileReference section */
 		2FBE9616C5EEE52D018A9FBB /* DebugTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugTools.swift; sourceTree = "<group>"; };
+		322D3B600598BF4378E873AD /* VaultSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultSessionTests.swift; sourceTree = "<group>"; };
 		375675F9A6FF732483D4C44E /* StrongroomCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StrongroomCore; path = Packages/StrongroomCore; sourceTree = SOURCE_ROOT; };
 		38555BBD33DBD1A29A085A1A /* Controls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Controls.swift; sourceTree = "<group>"; };
 		3A72062B30A57D6B26FA8E7B /* AutoLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLock.swift; sourceTree = "<group>"; };
@@ -125,6 +127,7 @@
 			children = (
 				BE0FB484617939FBC72F7C0E /* AppLogicTests.swift */,
 				400863A6C12926FD67C6DA47 /* DesignContrastTests.swift */,
+				322D3B600598BF4378E873AD /* VaultSessionTests.swift */,
 				6C9DEF094DC894C2A0739C44 /* WorkingCopyTests.swift */,
 			);
 			path = AppTests;
@@ -288,11 +291,9 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					73BAE01E4A93690F755B542A = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					FCDD0F0B8DB484F1805AACD0 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -307,7 +308,8 @@
 			mainGroup = 972C3F5890DE1D3323684F54;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				4A3A25C607B604B7B1065AC3 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+				7246B7E8BAB1AE4642C888FA /* XCRemoteSwiftPackageReference "Sparkle" */,
 				AF6076069FEE79D1B0BC81BF /* XCLocalSwiftPackageReference "Packages/StrongroomCore" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -367,6 +369,7 @@
 			files = (
 				4718B45972C6A8662EEC5599 /* AppLogicTests.swift in Sources */,
 				362DC74CC32349A6B4EBAAB6 /* DesignContrastTests.swift in Sources */,
+				6BDCC2F2B958B04D6617A2AB /* VaultSessionTests.swift in Sources */,
 				EEEBEE8D0A87497639C0DB32 /* WorkingCopyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -629,12 +632,20 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+		4A3A25C607B604B7B1065AC3 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 1.0.0;
+			};
+		};
+		7246B7E8BAB1AE4642C888FA /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -650,12 +661,12 @@
 		};
 		6570DEFF381AEAD37AA9CC2A /* MaclovingOnboarding */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = 4A3A25C607B604B7B1065AC3 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingOnboarding;
 		};
 		8979DE338630C63D6223BB9D /* MaclovingKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A5AE9CE2826D8663AC5EC8E7 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = 4A3A25C607B604B7B1065AC3 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingKit;
 		};
 /* End XCSwiftPackageProductDependency section */

@@ -84,7 +84,7 @@ public enum JSONValue: Codable, Equatable, Sendable {
 
     public var stringValue: String? { if case .string(let s) = self { s } else { nil } }
     public var intValue: Int? {
-        switch self { case .int(let i): i; case .double(let d) where d == d.rounded(): Int(d); default: nil }
+        switch self { case .int(let i): i; case .double(let d): Int(exactly: d); default: nil }
     }
 
     /// Serialises an ordered list of top-level keys (values of simple types only).
